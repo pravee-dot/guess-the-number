@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guess the Number</title>
+
+  <style>
+    /* ── Reset & base ── */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: sans-serif;
+      background: #f4f4f0;
+      min-height: 100vh;
+
+      /* Center the card on screen */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Card container ── */
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e0e0d8;
+      padding: 2rem;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Input + button row ── */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 15px;
+      border: 1px solid #d0d0c8;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: #888;
+    }
+
+    /* Hide the browser's number spinner arrows */
+    input[type="number"]::-webkit-inner-spin-button { display: none; }
+    input[type="number"]::-webkit-outer-spin-button { display: none; }
+
+    button {
+      padding: 9px 18px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 1px solid #d0d0c8;
+      background: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: #f4f4f0;
+    }
+
+    /* ── Message box ── */
+    .msg-box {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      border: 1px solid #e0e0d8;
+      background: #f4f4f0;
+      color: #666;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Color classes applied by JavaScript */
+    .msg-box.high    { background: #fff0eb; color: #993c1d; border-color: #f0997b; }
+    .msg-box.low     { background: #eaf4fd; color: #185fa5; border-color: #85b7eb; }
+    .msg-box.correct { background: #eaf3de; color: #3b6d11; border-color: #97c459; }
+
+    /* ── Attempts counter ── */
+    .attempts {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 1.25rem;
+    }
+
+    .attempts span {
+      font-weight: 600;
+      color: #222;
+    }
+
+    /* ── Restart button ── */
+    .restart-btn {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 1px solid #d0d0c8;
+      background: transparent;
+      cursor: pointer;
+      color: #555;
+    }
+
+    .restart-btn:hover {
+      background: #f4f4f0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Guess the number</h1>
+    <p class="subtitle">I'm thinking of a number between 1 and 100.</p>
+
+    <!-- Input + Submit button -->
+    <div class="input-row">
+      <input
+        type="number"
+        id="guessInput"
+        min="1"
+        max="100"
+        placeholder="Your guess…"
+      />
+      <button onclick="checkGuess()">Submit</button>
+    </div>
+
+    <!-- Feedback message -->
+    <div class="msg-box" id="msgBox">Make your first guess!</div>
+
+    <!-- Attempt counter -->
+    <p class="attempts">Attempts: <span id="attemptsCount">0</span></p>
+
+    <!-- Restart button -->
+    <button class="restart-btn" onclick="restartGame()">Restart game</button>
+  </div>
+
+
+  <script>
+    // ── Step 1: Generate a secret number when the page loads ──
+    // Math.random() gives a decimal between 0 and 0.999...
+    // Multiplying by 100 gives 0–99.999, Math.floor rounds it down to 0–99
+    // Adding 1 shifts the range to 1–100
+    let secretNumber = Math.floor(Math.random() * 100) + 1;
+
+    let attempts = 0;  // How many guesses the player has made
+    let gameOver = false;  // Stops new guesses after a correct answer
+
+
+    // ── Step 2: Check the player's guess ──
+    function checkGuess() {
+      // Don't do anything if the game is already won
+      if (gameOver) return;
+
+      // Grab references to the HTML elements we need to update
+      const input         = document.getElementById('guessInput');
+      const msgBox        = document.getElementById('msgBox');
+      const attemptsCount = document.getElementById('attemptsCount');
+
+      // parseInt turns the text in the input box into a whole number
+      const guess = parseInt(input.value);
+
+      // Validate: make sure the player entered a valid number in range
+      if (!guess || guess < 1 || guess > 100) {
+        msgBox.textContent = 'Please enter a number between 1 and 100.';
+        msgBox.className = 'msg-box';  // Reset to default style
+        return;  // Stop here — don't count this as an attempt
+      }
+
+      // Count this as a real attempt
+      attempts++;
+      attemptsCount.textContent = attempts;
+
+      // ── Step 3: Compare the guess to the secret number ──
+      if (guess > secretNumber) {
+        // Guess was too high
+        msgBox.textContent = 'Too high! Try a smaller number.';
+        msgBox.className = 'msg-box high';  // Orange style
+
+      } else if (guess < secretNumber) {
+        // Guess was too low
+        msgBox.textContent = 'Too low! Try a bigger number.';
+        msgBox.className = 'msg-box low';  // Blue style
+
+      } else {
+        // Correct! Ternary operator: if attempts === 1, say "attempt", else "attempts"
+        msgBox.textContent = 'Correct! You got it in '
+          + attempts
+          + (attempts === 1 ? ' attempt.' : ' attempts.');
+        msgBox.className = 'msg-box correct';  // Green style
+        gameOver = true;  // Lock the game — no more guesses
+      }
+
+      // Clear the input and focus it so the player can type immediately
+      input.value = '';
+      input.focus();
+    }
+
+
+    // ── Step 4: Restart the game ──
+    function restartGame() {
+      // Pick a brand new secret number
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+
+      // Reset all state variables
+      attempts = 0;
+      gameOver = false;
+
+      // Reset the UI back to its starting state
+      document.getElementById('attemptsCount').textContent = '0';
+      const msgBox = document.getElementById('msgBox');
+      msgBox.textContent = 'Make your first guess!';
+      msgBox.className = 'msg-box';
+
+      // Clear the input box and focus it
+      const input = document.getElementById('guessInput');
+      input.value = '';
+      input.focus();
+    }
+
+
+    // ── Bonus: pressing Enter works the same as clicking Submit ──
+    document.getElementById('guessInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') checkGuess();
+    });
+  </script>
+
+</body>
+</html>
